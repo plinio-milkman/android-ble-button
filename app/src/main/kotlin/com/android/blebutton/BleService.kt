@@ -4,7 +4,6 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
-import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.media.AudioAttributes
@@ -35,7 +34,7 @@ class BleService : Service(), LogCalls {
         val foregroundNotification = Notification.Builder(this, FOREGROUND_CHANNEL_ID)
             .setSmallIcon(R.drawable.bluetooth_notification)
             .setContentTitle("BLE Button Service ON")
-            .setContentText("Connected to the BLE Device.")
+            .setContentText("Connection to the BLE Device.")
             .build()
 
         startForeground(FOREGROUND_NOTIFICATION_ID, foregroundNotification)
@@ -60,7 +59,7 @@ class BleService : Service(), LogCalls {
     }
 
     private fun createBleButtonNotificationChannel() {
-        val notificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = this.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (notificationManager.getNotificationChannel(BUTTON_CHANNEL_ID) == null) {
             val channel = NotificationChannel(BUTTON_CHANNEL_ID, "BLE Button pressed notification", NotificationManager.IMPORTANCE_HIGH)
             notificationManager.createNotificationChannel(channel)
@@ -68,7 +67,7 @@ class BleService : Service(), LogCalls {
     }
 
     private fun createForegroundServiceNotificationChannel() {
-        val notificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = this.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         if (notificationManager.getNotificationChannel(FOREGROUND_CHANNEL_ID) == null) {
             val channel = NotificationChannel(FOREGROUND_CHANNEL_ID, "BLE Service Status", NotificationManager.IMPORTANCE_LOW)
             notificationManager.createNotificationChannel(channel)
@@ -78,7 +77,7 @@ class BleService : Service(), LogCalls {
     private val onBleButtonPressed = LambdaBroadcastReceiver { _, _ ->
         printLog(TAG, "onBleButtonPressed()")
 
-        val notificationManager = this.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val notificationManager = this.getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         try {
             val notificationSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
             if (notificationSoundUri != null) {

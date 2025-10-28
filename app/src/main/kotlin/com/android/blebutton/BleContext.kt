@@ -66,19 +66,22 @@ class BleContext(context: Context, address: String) : LogCalls {
         bleStateManager.addTransition(from = BleState.SERVICE_DISCOVERED, to = BleState.SENDING_BUTTON_DESCRIPTOR)
 
         bleStateManager.on(BleState.SENDING_BUTTON_DESCRIPTOR) {
-            val characteristic = bluetoothGatt?.getService(BLEUUID.BUTTON_SERVICE.uuid)?.getCharacteristic(BLEUUID.BUTTON_STATE.uuid)
-            bluetoothGatt?.setCharacteristicNotification(characteristic, true)
+            bluetoothGatt?.getService(BLEUUID.BUTTON_SERVICE.uuid)?.getCharacteristic(BLEUUID.BUTTON_STATE.uuid)?.let { characteristic ->
+                bluetoothGatt?.setCharacteristicNotification(characteristic, true)
+                characteristic.getDescriptor(BLEUUID.CLIENT_CHARACTERISTIC_CONFIG.uuid)?.let { descriptor ->
+                    val descValue = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
 
-            val descriptor = characteristic?.getDescriptor(BLEUUID.CLIENT_CHARACTERISTIC_CONFIG.uuid)
-            val descValue = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (descriptor != null) {
-                    bluetoothGatt?.writeDescriptor(descriptor, descValue)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        bluetoothGatt?.writeDescriptor(descriptor, descValue)
+                    } else {
+                        descriptor.value = descValue
+                        bluetoothGatt?.writeDescriptor(descriptor)
+                    }
+                } ?: let {
+                    Toast.makeText(context, "Failed to get descriptor", Toast.LENGTH_SHORT).show()
                 }
-            } else {
-                descriptor?.value = descValue
-                bluetoothGatt?.writeDescriptor(descriptor)
+            } ?: let {
+                Toast.makeText(context, "Failed to get characteristic", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -99,7 +102,11 @@ class BleContext(context: Context, address: String) : LogCalls {
 
         bleStateManager.addTransition(from = BleState.IDLE, to = BleState.BUTTON_PRESSED, event = BleEvent.BLE_CHARACTERISTIC_CHANGED_IN_START)
 
-        bleStateManager.addTransition(from = BleState.BUTTON_PRESSED, to = BleState.BUTTON_RELEASED, event = BleEvent.BLE_CHARACTERISTIC_CHANGED_IN_STOP)
+        bleStateManager.addTransition(
+            from = BleState.BUTTON_PRESSED,
+            to = BleState.BUTTON_RELEASED,
+            event = BleEvent.BLE_CHARACTERISTIC_CHANGED_IN_STOP
+        )
         bleStateManager.addTransition(from = BleState.BUTTON_RELEASED, to = BleState.IDLE)
 
         BleState.entries.toTypedArray().subtract(setOf(BleState.CLOSED)).forEach { notClosedState ->

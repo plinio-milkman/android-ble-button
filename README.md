@@ -12,14 +12,6 @@ An Android sample application to connect to a BLE (Bluetooth Low Energy) device,
     *   A notification sound, robustly handled to ensure playback across different devices and OEM customizations.
 *   **Simple UI:** A minimal user interface to input the device address and manage the connection.
 
-## Project Structure
-
-The project is structured following **Clean Architecture** principles to separate concerns, improve testability, and enhance maintainability. The main layers are:
-
-*   **`presentation`**: Contains the UI (Jetpack Compose), `ViewModel`, Android `Service`, and framework-dependent utilities (notification handling, audio playback, permissions).
-*   **`domain`**: The core of the application. It holds the pure business logic (use cases like `HandleButtonPressedUseCase`) and framework-agnostic data models. It is a pure Kotlin module.
-*   **`data`**: Implements the repositories defined in the domain layer, managing concrete data sources like the Android BLE APIs (`AndroidBleDataSource`) and `SharedPreferences` (`AndroidPreferenceDataSource`).
-
 ## Lessons Learned & Solutions
 
 Several challenges were encountered during development, particularly related to Android's restrictions and OEM-specific customizations. The solutions adopted represent best practices for similar applications:
@@ -37,10 +29,3 @@ Several challenges were encountered during development, particularly related to 
 2.  Open the project in a recent version of Android Studio.
 3.  Build and run the app on a physical device with Bluetooth enabled.
 4.  Enter the MAC address of your BLE device in the app and start the connection.
-
-## Key Dependencies
-
-*   [Jetpack Compose](https://developer.android.com/jetpack/compose) for the user interface.
-*   [Kotlin Coroutines & Flow](https://developer.android.com/kotlin/coroutines) for managing concurrency and asynchronous data streams.
-*   [AndroidX Activity & ViewModel](https://developer.android.com/topic/libraries/architecture) for UI lifecycle management.
-*   [AndroidX Preference](https://developer.android.com/guide/topics/ui/settings/use-saved-values) for saving user preferences.
